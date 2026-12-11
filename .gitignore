@@ -1,0 +1,54 @@
+# Patterns starting with "/" match only at the repository root, so
+# src/data/ and src/models/ (source code) always stay tracked.
+
+# Virtual environments
+.venv/
+venv/
+
+# Datasets: images stay local (some source licenses are unstated).
+# Label and split CSV files in dataset/ remain trackable.
+/dataset/raw/
+/dataset/interim/
+/dataset/processed/
+/dataset/**/*.jpg
+/dataset/**/*.jpeg
+/dataset/**/*.png
+/dataset/**/*.tif
+/dataset/**/*.tiff
+/dataset/**/*.bmp
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+*.tar.bz2
+
+# Model weights and cached arrays
+*.pt
+*.pth
+*.ckpt
+*.npy
+*.npz
+
+# Python and notebook caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Temporary files and logs
+*.log
+*.tmp
+*.bak
+~$*
+
+# Secrets and local settings
+.env
+.vscode/
+.idea/
+.claude/
+
+# Operating system files
+Thumbs.db
+desktop.ini
+.DS_Store
