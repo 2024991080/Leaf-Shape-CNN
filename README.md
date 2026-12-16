@@ -11,7 +11,7 @@ model on plant species it has never seen.
 | Dataset pipeline: download checks, leaf segmentation, measurements, preprocessing, species-grouped folds | Complete, with tests |
 | Shape labels | AI-assisted suggestions, all `human_verified = False`; personal review pending |
 | Part A: CNN forward pass in NumPy | Implemented and tested against PyTorch; pending student review |
-| Part B: two CNNs and a hand-written PyTorch training loop | Not started |
+| Part B: two CNNs and a hand-written PyTorch training loop | Implemented and tested; pending student review ([docs](docs/part_b_models_and_training.md)) |
 | Experiments and evaluation | Not started; no trained models and no results |
 
 ## Objectives
