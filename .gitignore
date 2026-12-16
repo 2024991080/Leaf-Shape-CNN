@@ -23,6 +23,9 @@ venv/
 *.tar.gz
 *.tar.bz2
 
+# Figures that contain dataset photos (feature maps, failure galleries)
+figures_private/
+
 # Model weights and cached arrays
 *.pt
 *.pth
