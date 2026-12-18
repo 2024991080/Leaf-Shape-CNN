@@ -11,6 +11,7 @@ experiment has been run.** The runner refuses to start while any label it would 
 | `src/visualization/plots.py` | figure functions |
 | `src/visualization/make_figures.py` | draws all figures for a finished run |
 | `tests/test_experiments.py` | 11 tests, synthetic data only |
+| `src/data/review_page.py`, `src/data/apply_review.py` | label review page and the step that applies its decisions (tests: `tests/test_review.py`) |
 
 ## Procedure (per run, for each architecture and each test fold k)
 
@@ -28,6 +29,29 @@ seed, by the model of its own fold.
 
 Default: 3 seeds, at most 60 epochs. Per variant: 2 architectures × 3 folds × 3 seeds ×
 (2 inner + 1 final) = 54 trainings. Estimated time on this CPU: about 20 to 30 minutes.
+
+## Label review (must come first)
+
+```powershell
+# 1. build the review page for the 352 images the experiments use
+.\.venv\Scripts\python.exe -m src.data.review_page
+```
+
+Open `dataset/interim/label_review.html` in a browser (offline). Judge each leaf outline;
+the AI suggestion has a dashed border. Keys: Enter = agree with the AI, 1 to 5 = Ovate,
+Lanceolate, Cordate, Other, Unsure. Decisions are saved in the browser as you go. Then
+**Export CSV** and save the file as `dataset/labels/human_review.csv`.
+
+```powershell
+# 2. apply the decisions: writes dataset/labels/final_labels.csv
+.\.venv\Scripts\python.exe -m src.data.apply_review
+```
+
+`reviewed_index.csv` (the AI layer) is never changed. `final_labels.csv` holds the AI
+columns plus the human decision, with the AI suggestion kept in `ai_final_shape`. From
+then on `src.data.splits` and the runner read `final_labels.csv`. Images marked Unsure are
+left out and stay unverified. Commit `human_review.csv` and `final_labels.csv`: they are
+label data, with no photos.
 
 ## Commands, after the label review
 

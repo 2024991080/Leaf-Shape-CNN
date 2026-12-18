@@ -18,7 +18,8 @@ read off the code: the test indices are used in exactly one line.
 Several seeds are run because a single training run on ~230 images is noisy; results are
 reported as mean and spread over seeds and folds.
 
-Label safety: the runner checks `human_verified` in dataset/labels/reviewed_index.csv for
+Label safety: the runner checks `human_verified` in the label file in force
+(dataset/labels/final_labels.csv after src.data.apply_review, else reviewed_index.csv) for
 every image it uses. If any are unverified it stops, unless --allow-unverified is given,
 in which case summary.json records the run as provisional.
 
@@ -41,7 +42,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from src.data.splits import CLASSES, INDEX_CSV
+from src.data.splits import CLASSES, labels_csv
 from src.evaluation import metrics
 from src.models import cnns
 from src.training import data, train
@@ -65,8 +66,10 @@ def choose_epochs(inner_histories: list[list[dict]], width: int = 3) -> int:
     return int(np.argmax(np.round(smooth(curves.mean(axis=0), width), 9))) + 1
 
 
-def label_status(rows: list[dict], index_csv: Path = INDEX_CSV) -> dict:
-    with Path(index_csv).open(encoding="utf-8", newline="") as f:
+def label_status(rows: list[dict], index_csv: Path | None = None) -> dict:
+    """Count how many of `rows` are human-verified in the label file in force."""
+    index_csv = Path(index_csv) if index_csv is not None else labels_csv()
+    with index_csv.open(encoding="utf-8", newline="") as f:
         verified = {r["image_id"]: r["human_verified"] == "True" for r in csv.DictReader(f)}
     n_ok = sum(verified.get(r["image_id"], False) for r in rows)
     return {"images": len(rows), "human_verified": n_ok, "all_verified": n_ok == len(rows)}

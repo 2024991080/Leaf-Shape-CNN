@@ -24,6 +24,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 INDEX_CSV = Path("dataset/labels/reviewed_index.csv")
+FINAL_CSV = Path("dataset/labels/final_labels.csv")   # written by src.data.apply_review
 FOLDS_CSV = Path("dataset/splits/species_folds.csv")
 CLASSES = ("Ovate", "Lanceolate", "Cordate")
 K = 3
@@ -48,7 +49,14 @@ FOLD_OF_SPECIES = {
 }
 
 
-def eligible_rows(index_csv: Path = INDEX_CSV) -> list[dict]:
+def labels_csv() -> Path:
+    """The label file in force: final_labels.csv (AI labels + human review) once it exists,
+    otherwise the AI-only reviewed_index.csv."""
+    return FINAL_CSV if FINAL_CSV.exists() else INDEX_CSV
+
+
+def eligible_rows(index_csv: Path | None = None) -> list[dict]:
+    index_csv = Path(index_csv) if index_csv is not None else labels_csv()
     with index_csv.open(encoding="utf-8", newline="") as f:
         return [r for r in csv.DictReader(f) if r["proposed_include"] == "True"]
 
@@ -101,6 +109,7 @@ def main() -> None:
     table = defaultdict(Counter)
     for r in folds:
         table[int(r["fold"])][r["final_shape"]] += 1
+    print(f"labels from {labels_csv()}")
     print(f"{len(folds)} eligible images -> {FOLDS_CSV}")
     for f in range(K):
         sp = sorted({r["species_folder"] for r in folds if int(r["fold"]) == f})
