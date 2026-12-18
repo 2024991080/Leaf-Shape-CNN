@@ -4,15 +4,31 @@ An individual university project that classifies leaf images into three
 botanical shapes, **ovate**, **lanceolate** and **cordate**, and evaluates the
 model on plant species it has never seen.
 
-## Current status (Day 3 of 10)
+## Current status (Day 8 of 10)
 
 | Component | State |
 |---|---|
 | Dataset pipeline: download checks, leaf segmentation, measurements, preprocessing, species-grouped folds | Complete, with tests |
-| Shape labels | AI-assisted suggestions, all `human_verified = False`; personal review pending |
-| Part A: CNN forward pass in NumPy | Implemented and tested against PyTorch; pending student review |
-| Part B: two CNNs and a hand-written PyTorch training loop | Implemented and tested; pending student review ([docs](docs/part_b_models_and_training.md)) |
-| Experiments and evaluation | Not started; no trained models and no results |
+| Shape labels | All 352 images used were reviewed by the author (`dataset/labels/human_review.csv`) |
+| Part A: CNN forward pass in NumPy | Implemented and tested against PyTorch |
+| Part B: two CNNs and a hand-written PyTorch training loop | Implemented and tested ([docs](docs/part_b_models_and_training.md)) |
+| Experiments and evaluation | Colour variant done: 3 folds × 3 seeds ([results](results/main_color/report.md)); grayscale and silhouette variants not run |
+| Final report | [docs/final_report.md](docs/final_report.md) |
+
+## Results in brief
+
+Balanced accuracy on species never seen in training (chance 0.333), mean ± sd
+over 3 folds:
+
+| Model | Balanced accuracy | Macro-F1 |
+|---|---|---|
+| FlattenCNN | 0.665 ± 0.040 | 0.616 ± 0.075 |
+| GapCNN | 0.486 ± 0.015 | 0.460 ± 0.021 |
+
+FlattenCNN scored higher in all 9 fold/seed pairs. It recognised every
+Lanceolate leaf, but Ovate and Cordate were often confused, species by
+species. The analysis and limitations are in the
+[final report](docs/final_report.md).
 
 ## Objectives
 
@@ -34,8 +50,9 @@ label files are tracked.
 attribute per species, not per image, so each image was given a shape label
 from its visible outline, using automatic measurements and AI-assisted visual
 review (see [docs/dataset/label_review_method.md](docs/dataset/label_review_method.md)).
-**These labels are suggestions: every row is marked `human_verified = False`
-until the author has reviewed it.** Leaves that fit none of the three shapes
+These AI-assisted suggestions in `reviewed_index.csv` stay marked
+`human_verified = False`. The author then reviewed every image used, and the
+decisions are in `human_review.csv` and `final_labels.csv`. Leaves that fit none of the three shapes
 are labelled *Other* and left out. Under the current suggestions, 352 images
 are eligible: Ovate 172 (7 species), Lanceolate 81 (3 species), Cordate 99
 (3 main species plus 2 with a few images).
@@ -43,6 +60,8 @@ are eligible: Ovate 172 (7 species), Lanceolate 81 (3 species), Cordate 99
 | File | Content |
 |---|---|
 | `dataset/labels/reviewed_index.csv` | one row per image: measurements, suggested label, confidence, inclusion |
+| `dataset/labels/human_review.csv` | the author's decision for each of the 352 images |
+| `dataset/labels/final_labels.csv` | AI columns plus the human decision; used by the folds and the experiments |
 | `dataset/labels/uncertain_cases.csv` | images that need a human look |
 | `docs/dataset/species_consistency_report.md` | metadata label vs visual evidence, per species |
 | `dataset/splits/species_folds.csv` | eligible images and their species-grouped test fold |

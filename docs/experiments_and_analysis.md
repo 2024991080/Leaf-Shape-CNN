@@ -1,8 +1,9 @@
 # Parts 5 and 6: experiments and analysis (how to run)
 
-**Status:** code implemented and tested on synthetic data and in a short dry run. **No
-experiment has been run.** The runner refuses to start while any label it would use has
-`human_verified = False`.
+**Status:** the colour variant has been run on the 352 human-verified images
+(`results/main_color/`); the results and their analysis are in
+[final_report.md](final_report.md). The grayscale and silhouette variants have not been run.
+The runner refuses to start while any label it would use has `human_verified = False`.
 
 | File | Content |
 |---|---|
