@@ -25,10 +25,10 @@ The tests must end with `OK`. In VS Code, keep these open in tabs:
 | 2 | Labels: `dataset/labels/human_review.csv` | Indic-Leaf gives one shape per species, and for some species it was wrong, so each image was labelled from its outline. AI suggestions came first; I then checked all 352 images. | 1 min |
 | 3 | Part A notebook, **Run All** | One leaf goes through conv → ReLU → pool → conv → ReLU → pool → flatten → dense → softmax → loss in NumPy. Section 6 compares the result with PyTorch. The weights are random, so the output is not a prediction. | 3 min |
 | 4 | `src/models/cnns.py` | Same backbone; the **only** difference is the head (flatten vs global average pooling). That is the controlled experiment. | 2 min |
-| 5 | `src/training/train.py`, `train_one_epoch` | My own loop: forward → loss → `zero_grad` → `backward` → `step`. If time allows, run the short training command below. | 2 min |
+| 5 | `src/training/train.py`, `train_one_epoch` | The hand-written loop (no training framework): forward → loss → `zero_grad` → `backward` → `step`. If time allows, run the short training command below. | 2 min |
 | 6 | `results/main_color/figures/arch_comparison.png` | Flatten 0.665 vs GAP 0.486 balanced accuracy; Flatten won all 9 fold/seed pairs; chance is 0.333. | 1 min |
 | 7 | `cm_flatten.png`, then the learning curves | Lanceolate is perfect; Ovate and Cordate get mixed up. Training reaches about 1.0 and validation stays near 0.5 to 0.8: overfitting. | 2 min |
-| 8 | `figures_private/failures_flatten.png` | Hibiscus leaves called Ovate with confidence 1.00: the notch at the base is shallow. Errors come species by species. | 2 min |
+| 8 | `figures_private/failures_flatten.png` | Hibiscus leaves called Ovate with confidence 1.00: the notch at the base is shallow. Errors depend strongly on the species. | 2 min |
 | 9 | Filters and feature maps | What the network learned, and why the 3 × 3 filters are hard to interpret. | 1 min |
 
 Live training command for step 5. It takes about 1 minute; Git ignores the
@@ -153,15 +153,15 @@ output folder.
 18. **Why are Ovate and Cordate confused?**
     - They differ mainly in the notch at the leaf base, which covers only a
       few pixels at 128 px.
-    - Each training set has only 1 or 2 Cordate species, so colour and texture
+    - Each training set has only 2 main Cordate species, so colour and texture
       can separate the classes just as well.
     - These are hypotheses. The silhouette run, which would test them, was not
       done.
 
 19. **Is the model overfitting? How do you know?**
     - Yes. Training balanced accuracy reaches 0.91 to 0.99.
-    - Validation peaks early, then falls while the validation loss rises (see
-      the learning curves).
+    - Validation stays much lower (0.40 to 0.77 at epoch 60), and the validation
+      loss ends higher than it was at epoch 5 (see the learning curves).
     - Choosing the epoch count from validation limits the damage.
 
 20. **What would you do with more time?** The silhouette run, a higher

@@ -4,7 +4,7 @@ An individual university project that classifies leaf images into three
 botanical shapes, **ovate**, **lanceolate** and **cordate**, and evaluates the
 model on plant species it has never seen.
 
-## Current status (Day 8 of 10)
+## Current status (Day 10 of 10)
 
 | Component | State |
 |---|---|
@@ -26,7 +26,7 @@ over 3 folds:
 | GapCNN | 0.486 ± 0.015 | 0.460 ± 0.021 |
 
 FlattenCNN scored higher in all 9 fold/seed pairs. It recognised every
-Lanceolate leaf, but Ovate and Cordate were often confused, species by
+Lanceolate leaf, but Ovate and Cordate were often confused, depending strongly on the
 species. The analysis and limitations are in the
 [final report](docs/final_report.md).
 

@@ -155,10 +155,12 @@ predicted class.
 
 - **Training accuracy:** after the final runs, balanced training accuracy is
   0.91 to 0.99 for FlattenCNN and 0.83 to 0.97 for GapCNN.
-- **Validation:** validation balanced accuracy peaks early and then falls
-  while the validation loss rises. For FlattenCNN, the mean of the inner-run
-  peaks falls to the mean of their last epochs as follows: fold 0 from 0.62 to
-  0.51, fold 1 from 0.91 to 0.77, fold 2 from 0.69 to 0.60.
+- **Validation:** balanced accuracy stays far below training accuracy. At epoch
+  60, its mean over the inner runs is 0.51, 0.77 and 0.60 for FlattenCNN
+  (folds 0, 1, 2) and 0.47, 0.54 and 0.40 for GapCNN. The curves are noisy and
+  mostly level off; only FlattenCNN on fold 1 shows a clear early peak (0.84 at
+  epoch 10) followed by a drop. The mean validation loss is higher at epoch 60
+  than at epoch 5 in all six cases.
 - **Chosen epochs:** FlattenCNN 58, 10 and 21; GapCNN 52, 7 and 43. The
   validation curves are noisy, so on some folds the smoothed maximum lands late.
 
@@ -169,7 +171,9 @@ and fold.
 
 ### 5.1 Ovate and Cordate are the main confusion
 
-Nearly all errors are Ovate ↔ Cordate. FlattenCNN never mislabelled a
+For FlattenCNN, nearly all errors are Ovate ↔ Cordate (393 of 396 wrong
+predictions over the three seeds). For GapCNN it is 414 of 543; the other 129
+involve Lanceolate (section 5.4). FlattenCNN never mislabelled a
 Lanceolate leaf; only one non-Lanceolate leaf (an Epipremnum) was called
 Lanceolate. The two shapes differ mainly at the **base of the
 leaf**: a Cordate leaf has a notch where the stalk joins, an Ovate leaf is
@@ -189,9 +193,11 @@ label):
 | Lantana camara (Ovate) | **1.00** | 0.00 | correct |
 | Jasminum sambac (Ovate) | **0.92** | 0.08 | correct |
 
-The errors come **by species**, not by image. A species is either nearly all
-right or nearly all wrong. This means the model learned a feature that
-separates the *training* species but does not carry over to the new ones.
+The errors depend strongly on the **species**. Some species are entirely or
+almost entirely right (Lantana, Jasminum) or wrong (Hibiscus, Bougainvillea);
+others are split about 70/30 (Bixa, Mussaenda, Thespesia). This suggests that
+the model learned features that separate the *training* species but do not
+carry over reliably to new ones.
 
 ### 5.2 The errors are confident
 
@@ -215,8 +221,8 @@ These are explanations, not tested results.
 1. **The notch is small at this resolution.** At 128 px the basal notch covers
    only a few pixels, and four 2 × 2 poolings reduce the image to 8 × 8. A
    shallow notch, as in Hibiscus, may not survive this.
-2. **Few training species per class.** Each fold's training set holds only one
-   or two Cordate species. With so few, colour, texture, vein pattern or leaf
+2. **Few training species per class.** Each final training set holds only two main
+   Cordate species (plus, for test folds 0 and 1, 8 images from two others). With so few, colour, texture, vein pattern or leaf
    size can separate the classes as easily as the notch can. Bougainvillea
    (Ovate) being called Cordate 96 % of the time suggests the model uses such
    non-shape features. The silhouette variant, which removes colour and
@@ -270,12 +276,12 @@ parameters, so the comparison changes the head *and* the size.
 3. **Lanceolate is solved; Ovate against Cordate is not.** The models do no
    better than chance at the basal-notch distinction on new species, and
    errors cluster by species.
-4. **Overfitting is the central limitation:** near-perfect training accuracy,
-   and validation accuracy that drops after the first few epochs.
+4. **Overfitting is the central limitation:** high training
+   accuracy, but much lower accuracy on unseen species.
 
 ## 8. Limitations
 
-- Only 3 folds, with one Lanceolate and one or two Cordate species per fold.
+- Only 3 folds, with one Lanceolate and one main Cordate species per fold.
   The fold scores describe transfer to *those* species; the spread between
   folds is large.
 - 352 images and 13 species in total. This is small for training from scratch.

@@ -1,8 +1,7 @@
 # Part B: two CNNs and a hand-written training loop
 
-**Status:** implemented and tested; to be reviewed by the student. No experiment has been
-run yet. The labels are still AI-suggested (`human_verified = False`), so no accuracy
-figure from this code is a result until the label review is done and Part 5 is run.
+**Status:** implemented and tested. The experiment that uses this code has been run on the
+352 reviewed images; the results are in [final_report.md](final_report.md).
 
 | File | Content |
 |---|---|
